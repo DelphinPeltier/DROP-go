@@ -1,4 +1,45 @@
-2. Delphin — Commandes & Concurrence
+projet go 
+réaliser par Gabriel et Delphin
+
+
+  1. Gabriel — Authentification & Drops
+  Authentification & Sécurité
+
+  • Hachage des mots de passe avec bcrypt.
+  • JWT avec github.com/golang-jwt/jwt/v5 (génération et validation).
+  • Middlewares HTTP :
+      • Extraction et validation du token JWT (renvoie 401 si absent/invalide).
+      • Contrôle des rôles buyer / seller (renvoie 403 si mauvais rôle).
+  • Endpoints Auth :
+      • POST /auth/register (public) → 201 (erreurs : 400, 409 e-mail déjà pris, 422).
+      • POST /auth/login (public) → 200 + jeton JWT (erreur : 401).
+  
+  
+  Gestion des Drops
+
+  • Modèle & statut calculé : upcoming, live, sold_out, closed (à partir de l'heure d'ouverture et du stock disponible).
+  • Validation des données (prix, stock, date d'ouverture, etc.).
+  • Règles métier vendeur :
+      • Seul un seller peut créer un drop.
+      • Seul le vendeur propriétaire du drop peut le modifier (avant son ouverture uniquement, sinon 409), le supprimer et
+      consulter ses stats.
+  • Endpoints Drops :
+      • GET /drops?status=...&page=...&limit=... (public) → 200 liste paginée (erreur : 400).
+      • GET /drops/{id} (public) → 200 (erreur : 404).
+      • POST /drops (seller) → 201 + en-tête Location (erreurs : 401, 403, 422).
+      • PATCH /drops/{id} (vendeur du drop) → 200 (erreurs : 403, 404, 409 si déjà ouvert).
+      • DELETE /drops/{id} (vendeur du drop) → 204 (erreurs : 403, 404, 409 si déjà ouvert).
+      • GET /drops/{id}/stats (vendeur du drop) → 200 : stock, réservées, en paiement, payées, restantes, chiffre d'affaires
+      (erreurs : 403, 404) (à coordonner avec la table orders de Delphin).
+  Tests & Qualité (partie Gabriel)
+
+  • Architecture handler → service → repository
+  • Tests unitaires en table des services Auth et Drops.
+  • Tests des handlers avec net/http/httptest (codes de statut, rôles 401/403, pagination, validation).
+
+
+
+  2. Delphin — Commandes & Concurrence
 
   Gestion des Commandes & Règles métier
 
