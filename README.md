@@ -88,3 +88,9 @@ réaliser par Gabriel et Delphin
   • Tests des handlers avec net/http/httptest.
   • Test de concurrence obligatoire : 500 goroutines commandent sur un drop de 50 paires → vérifier qu'exactement 50 commandes
   sont acceptées, lancé avec go test -race ./....
+  
+  
+instealler la bd 
+``
+docker run --name some-postgres -p 5432:5432 -e POSTGRES_PASSWORD=nous -d postgres
+``
